@@ -308,7 +308,67 @@ Jika ada pertanyaan atau kendala:
 2. Cek file `desaData.js` untuk contoh pengisian data
 3. Lihat komentar `[GANTI: ...]` di setiap file
 
-## 📄 Lisensi
+## � Deploy ke Production
+
+Proyek ini siap deploy menggunakan Docker. Ikuti langkah berikut:
+
+### Persyaratan
+- Docker & Docker Compose terinstall
+- Domain (e.g., infodesasukadana.com) di-point ke IP VPS
+
+### Langkah Deploy
+1. **Clone Repository**:
+   ```
+   git clone https://github.com/luthfirf17/webprofildesasukadana
+   cd webprofildesasukadana
+   ```
+
+2. **Build & Run dengan Docker Compose**:
+   ```
+   docker-compose up -d --build
+   ```
+   Atau manual:
+   ```
+   docker build -t webdesa:latest .
+   docker run -d -p 8080:80 --name webdesa-container webdesa:latest
+   ```
+
+3. **Setup Nginx Reverse Proxy** (di VPS):
+   - Install Nginx
+   - Buat file `/etc/nginx/sites-available/infodesasukadana.com`:
+     ```
+     server {
+         listen 80;
+         server_name infodesasukadana.com www.infodesasukadana.com;
+         
+         location / {
+             proxy_pass http://localhost:8080;
+             proxy_set_header Host $host;
+             proxy_set_header X-Real-IP $remote_addr;
+         }
+     }
+     ```
+   - Aktifkan: `sudo ln -s /etc/nginx/sites-available/infodesasukadana.com /etc/nginx/sites-enabled/`
+   - Reload: `sudo systemctl reload nginx`
+
+4. **Setup SSL**:
+   ```
+   sudo apt install certbot python3-certbot-nginx -y
+   sudo certbot --nginx -d infodesasukadana.com -d www.infodesasukadana.com
+   ```
+
+5. **Akses Website**:
+   - HTTP: `http://infodesasukadana.com`
+   - HTTPS: `https://infodesasukadana.com`
+
+### Update Proyek
+```
+git pull origin main
+docker-compose down
+docker-compose up -d --build
+```
+
+## �📄 Lisensi
 
 Template ini dibuat khusus untuk Desa Sukadana. Silakan gunakan dan modifikasi sesuai kebutuhan.
 
