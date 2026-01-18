@@ -1,0 +1,238 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { HiCalendar, HiTag, HiX, HiChevronLeft, HiChevronRight } from 'react-icons/hi';
+import SectionTitle from '../components/UI/SectionTitle';
+import { galeriData } from '../data/desaData';
+
+const GaleriPage = () => {
+  const [selectedCategory, setSelectedCategory] = useState('Semua');
+  const [selectedImage, setSelectedImage] = useState(null);
+
+  // Get unique categories
+  const categories = ['Semua', ...new Set(galeriData.map(item => item.kategori))];
+
+  // Filter galeri
+  const filteredGaleri = galeriData.filter(item =>
+    selectedCategory === 'Semua' || item.kategori === selectedCategory
+  );
+
+  const formatDate = (dateString) => {
+    const options = { day: 'numeric', month: 'long', year: 'numeric' };
+    return new Date(dateString).toLocaleDateString('id-ID', options);
+  };
+
+  // Navigation functions for modal
+  const navigateImage = (direction) => {
+    const currentIndex = filteredGaleri.findIndex(item => item.id === selectedImage.id);
+    let newIndex;
+    
+    if (direction === 'next') {
+      newIndex = currentIndex === filteredGaleri.length - 1 ? 0 : currentIndex + 1;
+    } else {
+      newIndex = currentIndex === 0 ? filteredGaleri.length - 1 : currentIndex - 1;
+    }
+    
+    setSelectedImage(filteredGaleri[newIndex]);
+  };
+
+  // Handle keyboard navigation
+  const handleKeyDown = (e) => {
+    if (!selectedImage) return;
+    
+    if (e.key === 'ArrowRight') {
+      navigateImage('next');
+    } else if (e.key === 'ArrowLeft') {
+      navigateImage('prev');
+    } else if (e.key === 'Escape') {
+      setSelectedImage(null);
+    }
+  };
+
+  return (
+    <div className="min-h-screen" onKeyDown={handleKeyDown} tabIndex={0}>
+      {/* Header */}
+      <section className="bg-gradient-to-br from-primary-700 via-primary-800 to-forest-800 pt-32 pb-20 relative overflow-hidden">
+        <div className="absolute inset-0">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-primary-500/20 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-forest-500/20 rounded-full blur-3xl"></div>
+        </div>
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-center"
+          >
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-white mb-6">
+              Galeri Kegiatan Desa
+            </h1>
+            <p className="text-xl text-cream-200 max-w-3xl mx-auto mb-4">
+              Dokumentasi berbagai kegiatan dan momen berharga di Desa Sukadana
+            </p>
+            <div className="flex items-center justify-center gap-3 text-cream-100">
+              <span className="text-3xl font-bold">{galeriData.length}</span>
+              <span className="text-lg">Foto Dokumentasi</span>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Category Filter */}
+      <section className="py-12 bg-cream-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white rounded-2xl shadow-soft p-6">
+            <div className="flex flex-wrap gap-3 justify-center">
+              {categories.map((category) => (
+                <button
+                  key={category}
+                  onClick={() => setSelectedCategory(category)}
+                  className={`px-6 py-3 rounded-xl font-medium transition-all duration-300 ${
+                    selectedCategory === category
+                      ? 'bg-primary-500 text-white shadow-card'
+                      : 'bg-cream-100 text-primary-700 hover:bg-cream-200'
+                  }`}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Galeri Grid - Masonry Style */}
+      <section className="py-20 bg-cream-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredGaleri.map((item, index) => (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.05, duration: 0.5 }}
+                onClick={() => setSelectedImage(item)}
+                className="group relative overflow-hidden rounded-2xl shadow-soft hover:shadow-elevated transition-all duration-500 cursor-pointer bg-white"
+              >
+                {/* Image */}
+                <div className="relative overflow-hidden aspect-[4/3]">
+                  {/* [GANTI: Gambar galeri] */}
+                  <img
+                    src={item.gambar}
+                    alt={item.judul}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    onError={(e) => {
+                      e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect fill="%23567d52" width="400" height="300"/%3E%3Ctext fill="%23ffffff" font-family="Arial" font-size="18" text-anchor="middle" x="200" y="150" dy=".3em"%3EFoto Kegiatan%3C/text%3E%3C/svg%3E';
+                    }}
+                  />
+                  
+                  {/* Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-primary-900/90 via-primary-900/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+
+                  {/* Badge */}
+                  <div className="absolute top-3 left-3">
+                    <span className="bg-forest-600 text-white text-xs px-3 py-1 rounded-full font-semibold">
+                      {item.kategori}
+                    </span>
+                  </div>
+
+                  {/* Content on Hover */}
+                  <div className="absolute inset-0 p-6 flex flex-col justify-end opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <h3 className="text-white font-heading font-semibold text-lg mb-2 line-clamp-2">
+                      {item.judul}
+                    </h3>
+                    <div className="flex items-center gap-3 text-cream-200 text-sm">
+                      <div className="flex items-center gap-1">
+                        <HiCalendar />
+                        <span>{formatDate(item.tanggal)}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Info (Visible by default on mobile) */}
+                <div className="p-4 lg:hidden">
+                  <h3 className="font-heading font-semibold text-primary-800 mb-1 line-clamp-2">
+                    {item.judul}
+                  </h3>
+                  <p className="text-sm text-primary-600">
+                    {formatDate(item.tanggal)}
+                  </p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          {filteredGaleri.length === 0 && (
+            <div className="text-center py-20">
+              <div className="w-20 h-20 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span className="text-4xl">📷</span>
+              </div>
+              <h3 className="text-2xl font-heading font-semibold text-primary-800 mb-2">
+                Belum Ada Galeri
+              </h3>
+              <p className="text-primary-600">
+                Galeri untuk kategori ini sedang dalam proses
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Modal Detail */}
+      {selectedImage && (
+        <div
+          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          onClick={() => setSelectedImage(null)}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.9 }}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-y-auto"
+          >
+            {/* Image */}
+            <div className="relative">
+              <img
+                src={selectedImage.gambar}
+                alt={selectedImage.judul}
+                className="w-full max-h-[70vh] object-contain bg-black"
+              />
+              <button
+                onClick={() => setSelectedImage(null)}
+                className="absolute top-4 right-4 w-10 h-10 bg-white rounded-full flex items-center justify-center text-primary-800 hover:bg-cream-100 transition-colors duration-300"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Content */}
+            <div className="p-8">
+              <div className="flex items-center gap-3 mb-4">
+                <span className="bg-forest-100 text-forest-700 text-sm px-3 py-1 rounded-full font-semibold">
+                  {selectedImage.kategori}
+                </span>
+                <div className="flex items-center gap-2 text-primary-600 text-sm">
+                  <HiCalendar />
+                  <span>{formatDate(selectedImage.tanggal)}</span>
+                </div>
+              </div>
+
+              <h2 className="text-3xl font-heading font-bold text-primary-800 mb-4">
+                {selectedImage.judul}
+              </h2>
+
+              <p className="text-primary-700 leading-relaxed">
+                {selectedImage.deskripsi}
+              </p>
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default GaleriPage;

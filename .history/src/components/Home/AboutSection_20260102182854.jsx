@@ -1,0 +1,125 @@
+import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { HiArrowRight } from 'react-icons/hi';
+import SectionTitle from '../UI/SectionTitle';
+import { desaInfo } from '../../data/desaData';
+
+const AboutSection = () => {
+  return (
+    <section className="py-20 lg:py-28 bg-cream-50 bg-pattern">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          {/* Image Side */}
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7 }}
+            className="relative"
+          >
+            {/* Main Image */}
+            {/* [GANTI: Path gambar tentang desa - letakkan di /public/images/about-main.jpg] */}
+            <div className="relative z-10 rounded-2xl overflow-hidden shadow-elevated">
+              <img
+                src="/images/about-main.jpg"
+                alt="Desa Sukadana"
+                className="w-full h-[400px] lg:h-[500px] object-cover"
+                onError={(e) => {
+                  e.target.src = 'https://via.placeholder.com/600x500?text=Foto+Desa+Sukadana';
+                }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-primary-900/40 to-transparent"></div>
+            </div>
+
+            {/* Decorative Elements */}
+            <div className="absolute -bottom-6 -right-6 w-48 h-48 bg-forest-500/20 rounded-2xl -z-0"></div>
+            <div className="absolute -top-6 -left-6 w-32 h-32 bg-primary-500/20 rounded-2xl -z-0"></div>
+
+            {/* Floating Card */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3, duration: 0.6 }}
+              className="absolute -bottom-8 -right-4 lg:right-8 bg-white rounded-xl shadow-card p-6 z-20"
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 bg-forest-100 rounded-xl flex items-center justify-center">
+                  <span className="text-forest-600 text-2xl">🏡</span>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-primary-800">
+                    {desaInfo.statistik.jumlahDusun}
+                  </p>
+                  <p className="text-primary-600 text-sm">Dusun/Kampung</p>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+
+          {/* Content Side */}
+          <motion.div
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7 }}
+          >
+            <SectionTitle
+              title="Tentang Desa Kami"
+              subtitle=""
+              centered={false}
+            />
+
+            <div className="space-y-4 text-primary-700 leading-relaxed">
+              <p>
+                {desaInfo.deskripsiLengkap.split('\n\n')[0]}
+              </p>
+              <p>
+                {desaInfo.deskripsiLengkap.split('\n\n')[1]}
+              </p>
+            </div>
+
+            {/* Features */}
+            <div className="grid grid-cols-2 gap-4 mt-8">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-forest-100 rounded-lg flex items-center justify-center">
+                  <span className="text-forest-600">🌾</span>
+                </div>
+                <span className="text-primary-700 font-medium">Pertanian</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-forest-100 rounded-lg flex items-center justify-center">
+                  <span className="text-forest-600">🕌</span>
+                </div>
+                <span className="text-primary-700 font-medium">Wisata Religi</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-forest-100 rounded-lg flex items-center justify-center">
+                  <span className="text-forest-600">🤝</span>
+                </div>
+                <span className="text-primary-700 font-medium">Gotong Royong</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-forest-100 rounded-lg flex items-center justify-center">
+                  <span className="text-forest-600">🏪</span>
+                </div>
+                <span className="text-primary-700 font-medium">UMKM</span>
+              </div>
+            </div>
+
+            {/* CTA */}
+            <Link
+              to="/profil"
+              className="inline-flex items-center gap-2 mt-8 text-forest-600 font-semibold hover:text-forest-700 transition-colors duration-300 group"
+            >
+              Selengkapnya tentang desa kami
+              <HiArrowRight className="group-hover:translate-x-1 transition-transform duration-300" />
+            </Link>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default AboutSection;

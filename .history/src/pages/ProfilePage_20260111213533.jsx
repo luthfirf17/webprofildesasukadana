@@ -1,0 +1,698 @@
+import { motion } from 'framer-motion';
+import { HiUsers, HiChartBar, HiCheckCircle, HiSearch, HiFilter } from 'react-icons/hi';
+import { useState } from 'react';
+import SectionTitle from '../components/UI/SectionTitle';
+import StatCard from '../components/UI/StatCard';
+import ChartCard, { BarChart, PieChart } from '../components/UI/ChartCard';
+import AnimatedBackground, { FloatingDataParticles, GradientMesh, GeometricPattern } from '../components/UI/AnimatedBackground';
+import { desaInfo } from '../data/desaData';
+
+const ProfilePage = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [sortOrder, setSortOrder] = useState('asc'); // asc or desc
+  
+  // Filter kelompok umur berdasarkan search
+  const filteredKelompokUmur = desaInfo.kependudukan.kelompokUmur.filter(item =>
+    item.kelompok.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+  
+  // Sort kelompok umur
+  const sortedKelompokUmur = [...filteredKelompokUmur].sort((a, b) => {
+    if (sortOrder === 'asc') {
+      return a.total - b.total;
+    }
+    return b.total - a.total;
+  });
+
+  return (
+    <div className="min-h-screen">
+      {/* Header/Hero */}
+      <section className="bg-gradient-to-br from-forest-800 via-forest-900 to-primary-900 pt-32 pb-20 relative overflow-hidden">
+        {/* Animated Background */}
+        <GradientMesh colors={['forest', 'primary', 'cream']} />
+        <GeometricPattern />
+        
+        <div className="absolute inset-0">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-forest-600/20 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary-600/20 rounded-full blur-3xl"></div>
+        </div>
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-center"
+          >
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-heading font-bold text-white mb-6">
+              Profil Desa {desaInfo.nama}
+            </h1>
+            <p className="text-xl text-cream-200 max-w-3xl mx-auto">
+              {desaInfo.kecamatan}, {desaInfo.kabupaten}, {desaInfo.provinsi}
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Statistics */}
+      <section className="py-16 -mt-10 relative z-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="bg-white rounded-3xl shadow-elevated p-8"
+          >
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+              <StatCard
+                value={desaInfo.statistik.jumlahPenduduk}
+                label="Jiwa"
+                icon="👥"
+              />
+              <StatCard
+                value={desaInfo.statistik.jumlahKK}
+                label="Kepala Keluarga"
+                icon="🏠"
+              />
+              <StatCard
+                value={desaInfo.statistik.luasWilayah}
+                label="Hektar"
+                icon="🗺️"
+              />
+              <StatCard
+                value={desaInfo.statistik.jumlahDusun}
+                label="Dusun"
+                icon="🏘️"
+              />
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Data Kependudukan & Statistik */}
+      <section className="py-20 bg-white relative overflow-hidden">
+        {/* Floating Particles */}
+        <FloatingDataParticles />
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <SectionTitle
+            title="Data Kependudukan"
+            subtitle="Statistik dan demografi masyarakat Desa Sukadana"
+          />
+
+          {/* Gender & Keluarga Miskin */}
+          <div className="grid lg:grid-cols-2 gap-8 mb-8">
+            <ChartCard title="Komposisi Penduduk" subtitle="Berdasarkan jenis kelamin">
+              <PieChart
+                size={240}
+                data={[
+                  { label: "Laki-laki", value: parseInt(desaInfo.statistik.pendudukLakiLaki) },
+                  { label: "Perempuan", value: parseInt(desaInfo.statistik.pendudukPerempuan) },
+                ]}
+              />
+            </ChartCard>
+
+            <ChartCard title="Status Keluarga" subtitle="Klasifikasi kepala keluarga">
+              <PieChart
+                size={240}
+                data={[
+                  { label: "Keluarga Mampu", value: parseInt(desaInfo.statistik.jumlahKK) - parseInt(desaInfo.statistik.keluargaMiskin) },
+                  { label: "Keluarga Miskin", value: parseInt(desaInfo.statistik.keluargaMiskin) },
+                ]}
+              />
+            </ChartCard>
+          </div>
+
+          {/* Tingkat Pendidikan */}
+          <ChartCard 
+            title="Tingkat Pendidikan" 
+            subtitle="Distribusi penduduk berdasarkan ijazah terakhir"
+            className="mb-8"
+          >
+            <BarChart
+              color="primary"
+              data={[
+                { label: "Tamat SD", value: desaInfo.kependudukan.pendidikan.tamatSD },
+                { label: "Tamat SMP", value: desaInfo.kependudukan.pendidikan.tamatSMP },
+                { label: "Tamat SMA", value: desaInfo.kependudukan.pendidikan.tamatSMA },
+                { label: "Diploma III", value: desaInfo.kependudukan.pendidikan.diplomaIII },
+                { label: "Sarjana (S1)", value: desaInfo.kependudukan.pendidikan.sarjanaS1 },
+                { label: "Magister (S2)", value: desaInfo.kependudukan.pendidikan.magisterS2 },
+              ]}
+            />
+          </ChartCard>
+
+          {/* Mata Pencaharian */}
+          <ChartCard 
+            title="Mata Pencaharian" 
+            subtitle="Pekerjaan utama penduduk Desa Sukadana"
+            className="mb-8"
+          >
+            <BarChart
+              color="forest"
+              data={[
+                { label: "Buruh Tani", value: desaInfo.kependudukan.mataPencaharian.buruhTani },
+                { label: "Pedagang", value: desaInfo.kependudukan.mataPencaharian.pedagang },
+                { label: "Karyawan Swasta", value: desaInfo.kependudukan.mataPencaharian.karyawanSwasta },
+                { label: "Petani", value: desaInfo.kependudukan.mataPencaharian.petani },
+                { label: "Mahasiswa", value: desaInfo.kependudukan.mataPencaharian.mahasiswa },
+                { label: "PNS Guru", value: desaInfo.kependudukan.mataPencaharian.pnsGuru },
+                { label: "Wiraswasta", value: desaInfo.kependudukan.mataPencaharian.wiraswastaPengrajin },
+                { label: "Ustadz", value: desaInfo.kependudukan.mataPencaharian.ustadz },
+              ]}
+            />
+          </ChartCard>
+
+          {/* Kelompok Umur - Table Style */}
+          <ChartCard 
+            title="Distribusi Kelompok Umur" 
+            subtitle="Piramida penduduk berdasarkan usia"
+          >
+            {/* Search & Filter Controls */}
+            <div className="mb-6 flex flex-col sm:flex-row gap-4">
+              <div className="flex-1 relative">
+                <HiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-400" />
+                <input
+                  type="text"
+                  placeholder="Cari kelompok umur..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 border-2 border-cream-200 rounded-lg focus:border-primary-400 focus:outline-none transition-colors"
+                />
+              </div>
+              <button
+                onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
+                className="flex items-center gap-2 px-4 py-2 bg-primary-100 hover:bg-primary-200 text-primary-700 rounded-lg transition-colors font-medium"
+              >
+                <HiFilter />
+                {sortOrder === 'asc' ? 'Terkecil → Terbesar' : 'Terbesar → Terkecil'}
+              </button>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b-2 border-primary-200">
+                    <th className="px-4 py-3 text-left text-sm font-semibold text-primary-900">Kelompok Umur</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold text-primary-900">Laki-laki</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold text-primary-900">Perempuan</th>
+                    <th className="px-4 py-3 text-right text-sm font-semibold text-primary-900">Total</th>
+                    <th className="px-4 py-3 text-center text-sm font-semibold text-primary-900">Visualisasi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedKelompokUmur.map((item, index) => {
+                    const maxTotal = Math.max(...desaInfo.kependudukan.kelompokUmur.map(i => i.total));
+                    const percentage = (item.total / maxTotal) * 100;
+                    
+                    return (
+                      <motion.tr
+                        key={index}
+                        initial={{ opacity: 0, x: -20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: index * 0.05, duration: 0.3 }}
+                        whileHover={{ backgroundColor: '#f5e8d3', scale: 1.01 }}
+                        className="border-b border-cream-200 transition-all cursor-pointer"
+                      >
+                        <td className="px-4 py-3 text-sm font-medium text-primary-700">{item.kelompok}</td>
+                        <td className="px-4 py-3 text-sm text-right text-primary-600">
+                          <motion.span
+                            whileHover={{ scale: 1.1, color: '#567d52' }}
+                            className="inline-block"
+                          >
+                            {item.lakiLaki}
+                          </motion.span>
+                        </td>
+                        <td className="px-4 py-3 text-sm text-right text-primary-600">
+                          <motion.span
+                            whileHover={{ scale: 1.1, color: '#b8895a' }}
+                            className="inline-block"
+                          >
+                            {item.perempuan}
+                          </motion.span>
+                        </td>
+                        <td className="px-4 py-3 text-sm text-right font-semibold text-primary-900">
+                          <motion.span
+                            whileHover={{ scale: 1.15 }}
+                            className="inline-block"
+                          >
+                            {item.total}
+                          </motion.span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="relative h-2 bg-cream-200 rounded-full overflow-hidden">
+                            <motion.div
+                              initial={{ width: 0 }}
+                              whileInView={{ width: `${percentage}%` }}
+                              viewport={{ once: true }}
+                              transition={{ duration: 0.8, delay: index * 0.05 }}
+                              className="h-full bg-gradient-to-r from-primary-500 to-forest-500 rounded-full"
+                            />
+                          </div>
+                        </td>
+                      </motion.tr>
+                    );
+                  })}
+                </tbody>
+                <tfoot>
+                  <tr className="border-t-2 border-primary-300 bg-cream-50">
+                    <td className="px-4 py-3 text-sm font-bold text-primary-900">TOTAL</td>
+                    <td className="px-4 py-3 text-sm text-right font-bold text-primary-900">
+                      {sortedKelompokUmur.reduce((sum, item) => sum + item.lakiLaki, 0)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-bold text-primary-900">
+                      {sortedKelompokUmur.reduce((sum, item) => sum + item.perempuan, 0)}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-right font-bold text-primary-900">
+                      {sortedKelompokUmur.reduce((sum, item) => sum + item.total, 0)}
+                    </td>
+                    <td className="px-4 py-3"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </ChartCard>
+        </div>
+      </section>
+
+      {/* Penggunaan Lahan */}
+      <section className="py-20 bg-cream-50 bg-batik-kawung relative overflow-hidden">
+        <div className="absolute top-10 right-10 kujang-ornament opacity-10"></div>
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <SectionTitle
+            title="Penggunaan Lahan"
+            subtitle={`Total luas wilayah: ${desaInfo.statistik.luasWilayah} Ha`}
+          />
+
+          <div className="grid lg:grid-cols-2 gap-8">
+            <ChartCard>
+              <PieChart
+                size={280}
+                data={[
+                  { label: "Perumahan", value: parseFloat(desaInfo.penggunaanLahan.perumahan) },
+                  { label: "Sawah", value: parseFloat(desaInfo.penggunaanLahan.sawah) },
+                  { label: "Perkebunan", value: parseFloat(desaInfo.penggunaanLahan.perkebunan) },
+                  { label: "Tanah Pemerintahan", value: parseFloat(desaInfo.penggunaanLahan.tanahPemerintahan) },
+                ]}
+              />
+            </ChartCard>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="space-y-4"
+            >
+              {[
+                { label: "Perumahan", value: desaInfo.penggunaanLahan.perumahan, icon: "🏘️", color: "primary" },
+                { label: "Sawah", value: desaInfo.penggunaanLahan.sawah, icon: "🌾", color: "forest" },
+                { label: "Perkebunan", value: desaInfo.penggunaanLahan.perkebunan, icon: "🌳", color: "cream" },
+                { label: "Tanah Pemerintahan", value: desaInfo.penggunaanLahan.tanahPemerintahan, icon: "🏛️", color: "primary" },
+              ].map((item, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, x: 20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="bg-white rounded-xl p-6 shadow-soft flex items-center gap-4"
+                >
+                  <div className="text-4xl">{item.icon}</div>
+                  <div className="flex-1">
+                    <h4 className="font-semibold text-primary-800 mb-1">{item.label}</h4>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-2xl font-bold text-primary-900">{item.value}</span>
+                      <span className="text-sm text-primary-600">Hektar</span>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Batas Wilayah */}
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionTitle
+            title="Batas Wilayah"
+            subtitle="Desa-desa yang berbatasan dengan Desa Sukadana"
+          />
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            className="max-w-2xl mx-auto"
+          >
+            <div className="grid grid-cols-3 gap-4">
+              {/* Top */}
+              <div className="col-start-2">
+                <div className="bg-forest-100 rounded-xl p-4 text-center">
+                  <div className="text-2xl mb-2">⬆️</div>
+                  <div className="text-xs text-primary-600 mb-1">Utara</div>
+                  <div className="font-semibold text-primary-900">{desaInfo.batasWilayah.utara}</div>
+                </div>
+              </div>
+
+              {/* Middle Row */}
+              <div>
+                <div className="bg-forest-100 rounded-xl p-4 text-center h-full flex flex-col justify-center">
+                  <div className="text-2xl mb-2">⬅️</div>
+                  <div className="text-xs text-primary-600 mb-1">Barat</div>
+                  <div className="font-semibold text-primary-900">{desaInfo.batasWilayah.barat}</div>
+                </div>
+              </div>
+              
+              <div>
+                <div className="bg-primary-100 rounded-xl p-6 text-center border-2 border-primary-300">
+                  <div className="text-3xl mb-2">🏛️</div>
+                  <div className="font-bold text-primary-900 text-lg">Desa Sukadana</div>
+                </div>
+              </div>
+              
+              <div>
+                <div className="bg-forest-100 rounded-xl p-4 text-center h-full flex flex-col justify-center">
+                  <div className="text-2xl mb-2">➡️</div>
+                  <div className="text-xs text-primary-600 mb-1">Timur</div>
+                  <div className="font-semibold text-primary-900">{desaInfo.batasWilayah.timur}</div>
+                </div>
+              </div>
+
+              {/* Bottom */}
+              <div className="col-start-2">
+                <div className="bg-forest-100 rounded-xl p-4 text-center">
+                  <div className="text-2xl mb-2">⬇️</div>
+                  <div className="text-xs text-primary-600 mb-1">Selatan</div>
+                  <div className="font-semibold text-primary-900">{desaInfo.batasWilayah.selatan}</div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Sarana Prasarana */}
+      <section className="py-20 bg-gradient-to-br from-cream-100 to-white bg-batik-megamendung relative overflow-hidden">
+        <div className="absolute bottom-10 left-10 text-9xl opacity-5 wayang-animation">🎭</div>
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <SectionTitle
+            title="Sarana & Prasarana"
+            subtitle="Fasilitas publik yang tersedia di Desa Sukadana"
+          />
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* Pendidikan */}
+            <ChartCard title="Pendidikan" subtitle="Fasilitas pendidikan">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between p-4 bg-cream-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <span className="text-3xl">🏫</span>
+                    <span className="font-medium text-primary-700">SD / MI</span>
+                  </div>
+                  <span className="text-2xl font-bold text-primary-900">{desaInfo.saranaPrasarana.pendidikan.sdMI}</span>
+                </div>
+              </div>
+            </ChartCard>
+
+            {/* Kesehatan */}
+            <ChartCard title="Kesehatan" subtitle="Fasilitas kesehatan">
+              <div className="space-y-3">
+                {[
+                  { label: "Polindes", value: desaInfo.saranaPrasarana.kesehatan.polindes, icon: "🏥" },
+                  { label: "Posyandu", value: desaInfo.saranaPrasarana.kesehatan.posyandu, icon: "👶" },
+                  { label: "Bidan", value: desaInfo.saranaPrasarana.kesehatan.bidan, icon: "👩‍⚕️" },
+                  { label: "Kader Kesehatan", value: desaInfo.saranaPrasarana.kesehatan.kaderKesehatan, icon: "🩺" },
+                ].map((item, index) => (
+                  <div key={index} className="flex items-center justify-between p-3 bg-cream-50 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">{item.icon}</span>
+                      <span className="text-sm font-medium text-primary-700">{item.label}</span>
+                    </div>
+                    <span className="text-lg font-bold text-primary-900">{item.value}</span>
+                  </div>
+                ))}
+              </div>
+            </ChartCard>
+
+            {/* Peribadahan */}
+            <ChartCard title="Peribadahan" subtitle="Tempat ibadah">
+              <div className="space-y-3">
+                {[
+                  { label: "Pondok Pesantren", value: desaInfo.saranaPrasarana.peribadahan.pondokPesantren, icon: "🕌" },
+                  { label: "Masjid Jami", value: desaInfo.saranaPrasarana.peribadahan.masjidJami, icon: "🕋" },
+                  { label: "Mushola", value: desaInfo.saranaPrasarana.peribadahan.mushola, icon: "🛐" },
+                ].map((item, index) => (
+                  <div key={index} className="flex items-center justify-between p-3 bg-cream-50 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">{item.icon}</span>
+                      <span className="text-sm font-medium text-primary-700">{item.label}</span>
+                    </div>
+                    <span className="text-lg font-bold text-primary-900">{item.value}</span>
+                  </div>
+                ))}
+              </div>
+            </ChartCard>
+
+            {/* Kelembagaan */}
+            <ChartCard title="Kelembagaan" subtitle="Organisasi desa">
+              <div className="space-y-3">
+                {[
+                  { label: "BPD", value: desaInfo.saranaPrasarana.kelembagaan.bpd, icon: "👥" },
+                  { label: "LPM", value: desaInfo.saranaPrasarana.kelembagaan.lpm, icon: "🤝" },
+                  { label: "TP PKK", value: desaInfo.saranaPrasarana.kelembagaan.tpPKK, icon: "👩" },
+                  { label: "Karang Taruna", value: desaInfo.saranaPrasarana.kelembagaan.karangTaruna, icon: "🎯" },
+                ].map((item, index) => (
+                  <div key={index} className="flex items-center justify-between p-3 bg-cream-50 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">{item.icon}</span>
+                      <span className="text-sm font-medium text-primary-700">{item.label}</span>
+                    </div>
+                    <span className="text-lg font-bold text-primary-900">{item.value} Orang</span>
+                  </div>
+                ))}
+              </div>
+            </ChartCard>
+
+            {/* Ekonomi */}
+            <ChartCard title="Ekonomi Rakyat" subtitle="Usaha masyarakat">
+              <div className="space-y-3">
+                {[
+                  { label: "Warung", value: desaInfo.ekonomi.usaha.warung, icon: "🏪" },
+                  { label: "Huller Gabah", value: desaInfo.ekonomi.usaha.hullerGabah, icon: "🌾" },
+                  { label: "Pengolahan Kayu", value: desaInfo.ekonomi.usaha.pengolahanKayu, icon: "🪵" },
+                  { label: "Jasa Bengkel", value: desaInfo.ekonomi.usaha.jasaBengkel, icon: "🔧" },
+                ].map((item, index) => (
+                  <div key={index} className="flex items-center justify-between p-3 bg-cream-50 rounded-lg">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">{item.icon}</span>
+                      <span className="text-sm font-medium text-primary-700">{item.label}</span>
+                    </div>
+                    <span className="text-lg font-bold text-primary-900">{item.value}</span>
+                  </div>
+                ))}
+              </div>
+            </ChartCard>
+
+            {/* Perumahan */}
+            <ChartCard title="Perumahan" subtitle="Klasifikasi bangunan">
+              <PieChart
+                size={200}
+                data={[
+                  { label: "Permanen", value: desaInfo.ekonomi.perumahan.permanen },
+                  { label: "Semi Permanen", value: desaInfo.ekonomi.perumahan.semiPermanen },
+                  { label: "Lainnya", value: desaInfo.ekonomi.perumahan.lainnya },
+                ]}
+              />
+            </ChartCard>
+          </div>
+        </div>
+      </section>
+
+      {/* Tentang Desa */}
+      <section className="py-20 bg-cream-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              {/* Foto Tampak Depan Kantor Desa */}
+              <img
+                src="/images/profil/fotodepandesa.jpg"
+                alt="Tampak Depan Kantor Desa Sukadana"
+                className="w-full h-[500px] object-cover rounded-2xl shadow-card"
+                onError={(e) => {
+                  e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="600" height="500"%3E%3Crect fill="%23b8895a" width="600" height="500"/%3E%3Ctext fill="%23ffffff" font-family="Arial" font-size="20" text-anchor="middle" x="300" y="250" dy=".3em"%3EFoto Desa%3C/text%3E%3C/svg%3E';
+                }}
+              />
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              <SectionTitle
+                title="Tentang Desa Sukadana"
+                subtitle=""
+                centered={false}
+              />
+              <div className="prose prose-lg max-w-none">
+                {desaInfo.deskripsiLengkap.split('\n\n').map((paragraph, index) => (
+                  <p key={index} className="text-primary-700 leading-relaxed mb-4">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Visi & Misi */}
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionTitle
+            title="Visi & Misi"
+            subtitle="Arah dan tujuan pembangunan Desa Sukadana"
+          />
+
+          <div className="grid lg:grid-cols-2 gap-8">
+            {/* Visi */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="bg-gradient-to-br from-forest-50 to-forest-100/50 rounded-2xl p-8 shadow-soft"
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-12 h-12 bg-forest-600 rounded-xl flex items-center justify-center">
+                  <HiChartBar className="text-white text-2xl" />
+                </div>
+                <h3 className="text-2xl font-heading font-bold text-primary-800">
+                  Visi
+                </h3>
+              </div>
+              <p className="text-primary-700 leading-relaxed text-lg">
+                {desaInfo.visi}
+              </p>
+            </motion.div>
+
+            {/* Misi */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2, duration: 0.6 }}
+              className="bg-gradient-to-br from-primary-50 to-primary-100/50 rounded-2xl p-8 shadow-soft"
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-12 h-12 bg-primary-600 rounded-xl flex items-center justify-center">
+                  <HiCheckCircle className="text-white text-2xl" />
+                </div>
+                <h3 className="text-2xl font-heading font-bold text-primary-800">
+                  Misi
+                </h3>
+              </div>
+              <ul className="space-y-3">
+                {desaInfo.misi.map((item, index) => (
+                  <li key={index} className="flex items-start gap-3">
+                    <span className="w-6 h-6 bg-primary-500 text-white rounded-full flex items-center justify-center text-sm font-semibold flex-shrink-0 mt-0.5">
+                      {index + 1}
+                    </span>
+                    <span className="text-primary-700 leading-relaxed">
+                      {item}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Wilayah Administrasi */}
+      <section className="py-20 bg-gradient-to-br from-cream-100 to-cream-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionTitle
+            title="Wilayah Administrasi"
+            subtitle="Pembagian wilayah desa berdasarkan dusun/kampung"
+          />
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {desaInfo.dusun.map((dusun, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1, duration: 0.5 }}
+                className="bg-white rounded-xl p-6 shadow-soft hover:shadow-card transition-all duration-300"
+              >
+                <div className="w-12 h-12 bg-forest-100 rounded-lg flex items-center justify-center mb-4">
+                  <span className="text-2xl">🏘️</span>
+                </div>
+                <h4 className="font-heading font-semibold text-lg text-primary-800 mb-2">
+                  {dusun.nama}
+                </h4>
+                <p className="text-sm text-primary-600 mb-4">
+                  Ketua: {dusun.ketua}
+                </p>
+                <div className="flex gap-4 text-sm text-primary-500">
+                  <div>
+                    <span className="font-semibold text-forest-600">{dusun.jumlahRT}</span> RT
+                  </div>
+                  <div>
+                    <span className="font-semibold text-forest-600">{dusun.jumlahRW}</span> RW
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Peta Lokasi */}
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionTitle
+            title="Lokasi Desa"
+            subtitle="Temukan lokasi Kantor Desa Sukadana"
+          />
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="rounded-2xl overflow-hidden shadow-card"
+          >
+            {/* [GANTI: Embed Google Maps dengan koordinat desa Anda] */}
+            <iframe
+              src={desaInfo.kontak.googleMapsEmbed}
+              width="100%"
+              height="450"
+              style={{ border: 0 }}
+              allowFullScreen=""
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              title="Lokasi Desa Sukadana"
+            ></iframe>
+          </motion.div>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default ProfilePage;

@@ -1,0 +1,300 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Nunito:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  body {
+    @apply font-body text-primary-900 bg-cream-50 antialiased;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading;
+  }
+
+  * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-forest-600 text-white px-6 py-3 rounded-lg font-semibold 
+           hover:bg-forest-700 transition-all duration-300 
+           shadow-soft hover:shadow-card transform hover:-translate-y-0.5;
+  }
+  
+  .btn-secondary {
+    @apply bg-primary-500 text-white px-6 py-3 rounded-lg font-semibold 
+           hover:bg-primary-600 transition-all duration-300 
+           shadow-soft hover:shadow-card;
+  }
+  
+  .btn-outline {
+    @apply border-2 border-forest-600 text-forest-600 px-6 py-3 rounded-lg font-semibold 
+           hover:bg-forest-600 hover:text-white transition-all duration-300;
+  }
+  
+  .card {
+    @apply bg-white rounded-2xl shadow-soft p-6 
+           hover:shadow-card transition-all duration-300;
+  }
+  
+  .card-elevated {
+    @apply bg-white rounded-2xl shadow-card p-8 
+           hover:shadow-elevated transition-all duration-500 transform hover:-translate-y-1;
+  }
+  
+  .section-title {
+    @apply text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-primary-800 mb-4;
+  }
+  
+  .section-subtitle {
+    @apply text-lg md:text-xl text-primary-600 max-w-2xl mx-auto;
+  }
+  
+  .gradient-text {
+    @apply bg-gradient-to-r from-forest-600 via-primary-600 to-forest-500 
+           bg-clip-text text-transparent;
+  }
+  
+  .nav-link {
+    @apply relative text-primary-700 font-medium hover:text-forest-600 
+           transition-colors duration-300 after:absolute after:left-0 after:bottom-0 
+           after:h-0.5 after:w-0 after:bg-forest-600 after:transition-all 
+           after:duration-300 hover:after:w-full;
+  }
+  
+  .nav-link-active {
+    @apply text-forest-600 after:w-full;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  
+  /* Pattern Tradisional Indonesia */
+  .bg-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23567d52' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* Pattern Batik Kawung - Motif Tradisional Jawa */
+  .bg-batik-kawung {
+    background-color: #faf7f2;
+    background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23b8895a' fill-opacity='0.08'%3E%3Ccircle cx='50' cy='50' r='20'/%3E%3Ccircle cx='0' cy='0' r='20'/%3E%3Ccircle cx='100' cy='0' r='20'/%3E%3Ccircle cx='0' cy='100' r='20'/%3E%3Ccircle cx='100' cy='100' r='20'/%3E%3Ccircle cx='25' cy='25' r='10'/%3E%3Ccircle cx='75' cy='25' r='10'/%3E%3Ccircle cx='25' cy='75' r='10'/%3E%3Ccircle cx='75' cy='75' r='10'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* Pattern Mega Mendung - Batik Khas Cirebon, Jawa Barat */
+  .bg-batik-megamendung {
+    background-color: #faf7f2;
+    background-image: url("data:image/svg+xml,%3Csvg width='120' height='80' viewBox='0 0 120 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23567d52' fill-opacity='0.06'%3E%3Cpath d='M0 40 Q 15 20, 30 40 T 60 40 T 90 40 T 120 40' stroke='%23567d52' stroke-width='2' fill='none'/%3E%3Cpath d='M0 50 Q 18 30, 36 50 T 72 50 T 108 50' stroke='%23b8895a' stroke-width='2' fill='none'/%3E%3Cpath d='M0 30 Q 12 10, 24 30 T 48 30 T 72 30 T 96 30 T 120 30' stroke='%23567d52' stroke-width='1.5' fill='none'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* Pattern Parang - Motif Tradisional */
+  .bg-batik-parang {
+    background-color: #faf7f2;
+    background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23b8895a' stroke-width='1' stroke-opacity='0.08'%3E%3Cpath d='M0,40 Q20,20 40,40 T80,40 M0,0 Q20,-20 40,0 T80,0 M0,80 Q20,60 40,80 T80,80'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* Ornamen Kujang - Senjata Tradisional Sunda */
+  .kujang-ornament {
+    position: relative;
+  }
+  
+  .kujang-ornament::before {
+    content: '';
+    position: absolute;
+    width: 40px;
+    height: 60px;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 40 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 5 L25 15 L30 25 L25 35 L20 45 L15 35 L10 25 L15 15 Z M20 45 L20 55' stroke='%23b8895a' stroke-width='2' fill='%23f5e8d3' opacity='0.6'/%3E%3C/svg%3E");
+    opacity: 0.15;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f5e8d3;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b8895a;
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a67349;
+}
+
+/* Animation Classes */
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.animate-on-scroll.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Ripple Animation */
+@keyframes ripple {
+  to {
+    width: 500px;
+    height: 500px;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.animate-ripple {
+  animation: ripple 0.6s ease-out;
+}
+
+/* Glassmorphism */
+.glass {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* 3D Card Tilt */
+.card-3d {
+  transform-style: preserve-3d;
+  perspective: 1000px;
+  transition: transform 0.3s ease;
+}
+
+.card-3d:hover {
+  transform: rotateY(5deg) rotateX(5deg);
+}
+
+/* Gradient Animation */
+@keyframes gradient-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-shift 5s ease infinite;
+}
+
+/* Shimmer Effect */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Pulse Glow */
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 5px rgba(86, 125, 82, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(86, 125, 82, 0.8);
+  }
+}
+
+.pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Float Animation */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+.float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Animasi Wayang - Gerakan Tradisional */
+@keyframes wayang-move {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-10px) rotate(2deg);
+  }
+  75% {
+    transform: translateY(-5px) rotate(-2deg);
+  }
+}
+
+.wayang-animation {
+  animation: wayang-move 4s ease-in-out infinite;
+}
+
+/* Animasi Batik Pattern */
+@keyframes batik-flow {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 100% 100%;
+  }
+}
+
+.batik-animated {
+  background-size: 200% 200%;
+  animation: batik-flow 20s linear infinite;
+}
+
+/* Smooth Page Transitions */
+.page-transition-enter {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.page-transition-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 300ms, transform 300ms;
+}
+
+.page-transition-exit {
+  opacity: 1;
+}
+
+.page-transition-exit-active {
+  opacity: 0;
+  transition: opacity 300ms;
+}

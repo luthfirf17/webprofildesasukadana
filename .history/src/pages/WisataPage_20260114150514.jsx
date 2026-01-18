@@ -1,0 +1,399 @@
+import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { HiLocationMarker, HiClock, HiTicket, HiChevronLeft, HiChevronRight } from 'react-icons/hi';
+import { FaMosque, FaMapMarkerAlt, FaBook, FaMountain } from 'react-icons/fa';
+import SectionTitle from '../components/UI/SectionTitle';
+import { wisataData } from '../data/desaData';
+
+const WisataPage = () => {
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const wisata = wisataData[0]; // Geger Beas - satu-satunya wisata
+
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => 
+      prev === wisata.gambar.length - 1 ? 0 : prev + 1
+    );
+  };
+
+  const prevImage = () => {
+    setCurrentImageIndex((prev) => 
+      prev === 0 ? wisata.gambar.length - 1 : prev - 1
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-cream-50">
+      {/* Hero Header dengan Image Slider */}
+      <section className="relative h-[60vh] md:h-[70vh] lg:h-[80vh] overflow-hidden">
+        {/* Image Slider */}
+        <div className="absolute inset-0">
+          {wisata.gambar.map((img, index) => (
+            <motion.div
+              key={index}
+              initial={false}
+              animate={{
+                opacity: index === currentImageIndex ? 1 : 0,
+                scale: index === currentImageIndex ? 1 : 1.1,
+              }}
+              transition={{ duration: 0.7 }}
+              className="absolute inset-0"
+            >
+              <img
+                src={img}
+                alt={`${wisata.nama} - ${index + 1}`}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080"%3E%3Crect fill="%23567d52" width="1920" height="1080"/%3E%3Ctext fill="%23ffffff" font-family="Arial" font-size="48" text-anchor="middle" x="960" y="540" dy=".3em"%3EGeger Beas%3C/text%3E%3C/svg%3E';
+                }}
+              />
+            </motion.div>
+          ))}
+          
+          {/* Gradient Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/20"></div>
+          
+          {/* Navigation Arrows */}
+          {wisata.gambar.length > 1 && (
+            <>
+              <button
+                onClick={prevImage}
+                className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 md:w-14 md:h-14 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-all duration-300 z-10"
+                aria-label="Previous image"
+              >
+                <HiChevronLeft className="text-2xl md:text-3xl" />
+              </button>
+              <button
+                onClick={nextImage}
+                className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 md:w-14 md:h-14 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-all duration-300 z-10"
+                aria-label="Next image"
+              >
+                <HiChevronRight className="text-2xl md:text-3xl" />
+              </button>
+              
+              {/* Image Indicators */}
+              <div className="absolute bottom-24 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+                {wisata.gambar.map((_, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setCurrentImageIndex(index)}
+                    className={`w-2 h-2 md:w-3 md:h-3 rounded-full transition-all duration-300 ${
+                      index === currentImageIndex
+                        ? 'bg-white w-8 md:w-12'
+                        : 'bg-white/50 hover:bg-white/75'
+                    }`}
+                    aria-label={`Go to image ${index + 1}`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Header Content */}
+        <div className="absolute inset-0 flex items-end pb-12 md:pb-16 lg:pb-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+            >
+              <span className="inline-block bg-forest-600 text-white px-4 py-2 rounded-full text-sm md:text-base font-semibold mb-4 shadow-lg">
+                {wisata.kategori}
+              </span>
+              <h1 className="text-4xl md:text-5xl lg:text-7xl font-heading font-bold text-white mb-4 drop-shadow-2xl">
+                {wisata.nama}
+              </h1>
+              <div className="flex flex-wrap items-center gap-4 text-cream-100">
+                <div className="flex items-center gap-2 text-base md:text-lg">
+                  <HiLocationMarker className="text-xl md:text-2xl" />
+                  <span className="drop-shadow-lg">{wisata.lokasi}</span>
+                </div>
+                <span className="hidden md:inline text-cream-300">•</span>
+                <div className="flex items-center gap-2 text-base md:text-lg">
+                  <FaMosque className="text-lg md:text-xl" />
+                  <span className="drop-shadow-lg">Situs Religi Bersejarah</span>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Quick Info Cards */}
+      <section className="relative -mt-16 md:-mt-20 z-10 mb-12 md:mb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="bg-white rounded-2xl p-6 shadow-elevated hover:shadow-2xl transition-shadow duration-300"
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 md:w-14 md:h-14 bg-forest-100 rounded-xl flex items-center justify-center">
+                  <HiClock className="text-2xl md:text-3xl text-forest-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-primary-500 mb-1">Jam Buka</p>
+                  <p className="font-semibold text-primary-800 text-base md:text-lg">{wisata.jamBuka}</p>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+              className="bg-white rounded-2xl p-6 shadow-elevated hover:shadow-2xl transition-shadow duration-300"
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 md:w-14 md:h-14 bg-yellow-100 rounded-xl flex items-center justify-center">
+                  <HiTicket className="text-2xl md:text-3xl text-yellow-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-primary-500 mb-1">Tiket Masuk</p>
+                  <p className="font-semibold text-primary-800 text-base md:text-lg">{wisata.tiketMasuk}</p>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+              className="bg-white rounded-2xl p-6 shadow-elevated hover:shadow-2xl transition-shadow duration-300"
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 md:w-14 md:h-14 bg-blue-100 rounded-xl flex items-center justify-center">
+                  <FaMapMarkerAlt className="text-xl md:text-2xl text-blue-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-primary-500 mb-1">Lokasi</p>
+                  <p className="font-semibold text-primary-800 text-sm md:text-base">Kampung Ambarayah</p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Content */}
+      <section className="py-12 md:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
+            {/* Left Column - Main Story */}
+            <div className="lg:col-span-2 space-y-8 md:space-y-12">
+              {/* Intro */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="bg-white rounded-3xl p-6 md:p-10 shadow-soft"
+              >
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-1 h-12 bg-gradient-to-b from-forest-600 to-forest-400 rounded-full"></div>
+                  <h2 className="text-2xl md:text-3xl lg:text-4xl font-heading font-bold text-primary-800">
+                    Wisata Religi Sukadana
+                  </h2>
+                </div>
+                <div className="prose prose-lg max-w-none">
+                  <p className="text-primary-700 leading-relaxed text-base md:text-lg">
+                    <span className="font-semibold text-forest-700">Kampung Ambarayah</span> merupakan salah satu kampung yang berada di <span className="font-semibold text-forest-700">Desa Sukadana, Kecamatan Pagerageung, Kabupaten Tasikmalaya</span>. Di kampung inilah terdapat sebuah <span className="bg-yellow-100 px-2 py-0.5 rounded font-semibold text-primary-800">situs religi bersejarah</span> yang dikenal dengan nama <span className="text-forest-700 font-bold text-xl md:text-2xl">Geger Beas</span>, sebuah peninggalan masa lampau yang hingga kini masih <span className="font-semibold">dijaga dan dihormati</span> oleh masyarakat setempat.
+                  </p>
+                </div>
+              </motion.div>
+
+              {/* Artikel Lengkap */}
+              {wisata.artikelLengkap.map((artikel, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="bg-white rounded-3xl p-6 md:p-10 shadow-soft hover:shadow-elevated transition-all duration-300"
+                >
+                  <div className="flex items-start gap-4 mb-6">
+                    <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-forest-600 to-forest-700 rounded-xl flex items-center justify-center flex-shrink-0">
+                      {index === 0 && <FaBook className="text-white text-lg md:text-xl" />}
+                      {index === 1 && <FaMosque className="text-white text-lg md:text-xl" />}
+                      {index === 2 && <FaMountain className="text-white text-lg md:text-xl" />}
+                      {index === 3 && <FaMapMarkerAlt className="text-white text-lg md:text-xl" />}
+                    </div>
+                    <h3 className="text-xl md:text-2xl font-heading font-bold text-primary-800 mt-1">
+                      {artikel.judul}
+                    </h3>
+                  </div>
+                  
+                  <div className="prose max-w-none">
+                    {index === 0 && (
+                      <p className="text-primary-700 leading-relaxed text-base md:text-lg">
+                        Geger Beas dipercaya sebagai lokasi <span className="bg-yellow-100 px-2 py-0.5 rounded font-semibold">maqom seorang tokoh Islam</span> bernama <span className="font-bold text-forest-700">Eyang Sumpena</span> atau <span className="font-bold text-forest-700">Eyang Sukma</span>, yang berperan dalam <span className="font-semibold">penyebaran ajaran Islam</span> di wilayah Pagerageung dan sekitarnya. Menurut penuturan juru kunci serta cerita yang diwariskan secara turun-temurun, nama <span className="font-bold text-xl md:text-2xl text-forest-700">"Geger Beas"</span> berasal dari kata <span className="italic font-semibold">beas</span> yang berarti <span className="font-semibold">beras</span>. Dahulu, kawasan ini diyakini sebagai <span className="bg-cream-200 px-2 py-0.5 rounded font-semibold">tempat berkumpulnya hasil panen beras masyarakat</span>, yang kemudian menjadi bagian dari sejarah dan penamaan situs tersebut.
+                      </p>
+                    )}
+                    
+                    {index === 1 && (
+                      <p className="text-primary-700 leading-relaxed text-base md:text-lg">
+                        Petilasan Geger Beas dikenal sebagai <span className="bg-yellow-100 px-2 py-0.5 rounded font-semibold">tempat singgah para tokoh pendiri dan penyebar agama</span> di wilayah Sukadana. Nama Geger Beas juga merujuk pada sebuah <span className="font-semibold">peristiwa penting di masa lalu</span> yang berkaitan dengan keberadaan beras sebagai sumber kehidupan masyarakat. Nilai sejarah inilah yang menjadikan Geger Beas tidak hanya sebagai <span className="font-semibold text-forest-700">tempat ziarah</span>, tetapi juga sebagai <span className="bg-cream-200 px-2 py-0.5 rounded font-semibold">simbol kearifan lokal dan perjuangan para leluhur</span>.
+                      </p>
+                    )}
+                    
+                    {index === 2 && (
+                      <p className="text-primary-700 leading-relaxed text-base md:text-lg">
+                        Secara geografis, Situs Geger Beas berada di kawasan <span className="font-bold text-forest-700 text-xl md:text-2xl">Bukit Kembar Geger Beas</span>, yang terdiri dari <span className="font-semibold">dua bukit dengan kontur dan ketinggian yang hampir sama</span>. Bukit di bagian selatan dikenal sebagai <span className="bg-yellow-100 px-2 py-0.5 rounded font-semibold">Geger Beas Kidul</span>, sementara bukit di sisi utara disebut <span className="bg-yellow-100 px-2 py-0.5 rounded font-semibold">Geger Beas Kaler</span>. Bukit Geger Beas Kidul diyakini sebagai <span className="font-semibold text-forest-700">kebuyutan Eyang Sumpena</span>. Berdasarkan cerita lisan masyarakat dan sumber tertulis dalam buku <span className="italic font-semibold">"Pagerageung dari Masa ke Masa"</span>, Eyang Sukma dipercaya merupakan tokoh dari <span className="font-bold text-forest-700">Demak</span> berpangkat <span className="bg-cream-200 px-2 py-0.5 rounded font-semibold">Senopati</span> yang bergabung dengan <span className="font-semibold">pasukan Islam Cirebon</span>.
+                      </p>
+                    )}
+                    
+                    {index === 3 && (
+                      <p className="text-primary-700 leading-relaxed text-base md:text-lg">
+                        Hingga kini, Geger Beas <span className="font-semibold">ramai dikunjungi para peziarah</span>, terutama pada waktu-waktu tertentu, untuk <span className="bg-yellow-100 px-2 py-0.5 rounded font-semibold">berdoa, berziarah, serta mengambil hikmah</span> dari nilai spiritual dan sejarah yang ada. Pemerintah desa bersama masyarakat terus <span className="font-semibold text-forest-700">bergotong royong menjaga dan mengembangkan</span> Situs Geger Beas sebagai <span className="bg-cream-200 px-2 py-0.5 rounded font-semibold">destinasi wisata religi dan budaya</span>, sekaligus upaya <span className="font-semibold">melestarikan warisan sejarah Desa Sukadana</span> untuk generasi mendatang.
+                      </p>
+                    )}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Right Column - Info Sidebar */}
+            <div className="space-y-6 lg:space-y-8">
+              {/* Tokoh Bersejarah */}
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                className="bg-gradient-to-br from-forest-700 to-forest-900 rounded-3xl p-6 md:p-8 text-white shadow-elevated sticky top-24"
+              >
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
+                    <FaMosque className="text-xl" />
+                  </div>
+                  <h3 className="text-xl md:text-2xl font-heading font-bold">Tokoh Bersejarah</h3>
+                </div>
+                
+                <div className="space-y-4">
+                  <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4">
+                    <p className="text-cream-200 text-sm mb-1">Nama</p>
+                    <p className="font-bold text-lg md:text-xl">{wisata.sejarah.tokoh}</p>
+                  </div>
+                  
+                  <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4">
+                    <p className="text-cream-200 text-sm mb-1">Asal</p>
+                    <p className="font-semibold text-base md:text-lg">{wisata.sejarah.asal}</p>
+                  </div>
+                  
+                  <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4">
+                    <p className="text-cream-200 text-sm mb-1">Pangkat</p>
+                    <p className="font-semibold text-base md:text-lg">{wisata.sejarah.pangkat}</p>
+                  </div>
+                  
+                  <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4">
+                    <p className="text-cream-200 text-sm mb-2">Peran</p>
+                    <p className="text-sm md:text-base leading-relaxed">{wisata.sejarah.peran}</p>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Informasi Geografis */}
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.1 }}
+                className="bg-white rounded-3xl p-6 md:p-8 shadow-soft"
+              >
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <FaMountain className="text-xl text-blue-600" />
+                  </div>
+                  <h3 className="text-xl md:text-2xl font-heading font-bold text-primary-800">Geografis</h3>
+                </div>
+                
+                <div className="space-y-4">
+                  <div>
+                    <p className="text-primary-500 text-sm mb-2">Kawasan</p>
+                    <p className="font-bold text-forest-700 text-base md:text-lg">{wisata.geografis.nama}</p>
+                  </div>
+                  
+                  <div className="border-t border-cream-200 pt-4">
+                    <p className="text-primary-500 text-sm mb-2">Bukit Selatan</p>
+                    <p className="font-semibold text-primary-800 text-sm md:text-base">{wisata.geografis.bukitSelatan}</p>
+                  </div>
+                  
+                  <div className="border-t border-cream-200 pt-4">
+                    <p className="text-primary-500 text-sm mb-2">Bukit Utara</p>
+                    <p className="font-semibold text-primary-800 text-sm md:text-base">{wisata.geografis.bukitUtara}</p>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* Fasilitas */}
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.2 }}
+                className="bg-white rounded-3xl p-6 md:p-8 shadow-soft"
+              >
+                <h3 className="text-xl md:text-2xl font-heading font-bold text-primary-800 mb-6">Fasilitas</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  {wisata.fasilitas.map((fasilitas, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center gap-2 bg-forest-50 text-forest-700 px-4 py-3 rounded-xl hover:bg-forest-100 transition-colors duration-200"
+                    >
+                      <span className="text-forest-600 text-lg">✓</span>
+                      <span className="text-sm font-medium">{fasilitas}</span>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-16 md:py-24 bg-gradient-to-br from-forest-800 via-forest-900 to-primary-900 relative overflow-hidden">
+        <div className="absolute inset-0">
+          <div className="absolute top-0 right-0 w-64 h-64 md:w-96 md:h-96 bg-forest-500/20 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 left-0 w-64 h-64 md:w-96 md:h-96 bg-primary-500/20 rounded-full blur-3xl"></div>
+        </div>
+        
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          >
+            <div className="mb-6">
+              <span className="inline-block bg-yellow-500 text-white px-6 py-2 rounded-full text-sm md:text-base font-semibold shadow-lg">
+                ⭐ Destinasi Wisata Unggulan
+              </span>
+            </div>
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-heading font-bold text-white mb-6">
+              Kunjungi Geger Beas
+            </h2>
+            <p className="text-cream-200 text-base md:text-lg lg:text-xl mb-8 leading-relaxed max-w-2xl mx-auto">
+              Nikmati kedamaian dan keberkahan dari situs religi bersejarah Geger Beas. 
+              Mari berziarah, berdoa, dan mengambil hikmah dari warisan spiritual leluhur 
+              di Desa Sukadana.
+            </p>
+            <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 md:p-8 max-w-2xl mx-auto">
+              <p className="text-cream-100 text-sm md:text-base leading-relaxed">
+                <span className="font-semibold text-yellow-300">💡 Catatan Penting:</span><br/>
+                Mohon untuk menjaga kebersihan, kesucian, dan kekhusyukan tempat. 
+                Hormati nilai spiritual dan budaya setempat selama berkunjung.
+              </p>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default WisataPage;
